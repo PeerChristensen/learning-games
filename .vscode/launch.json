@@ -1,0 +1,26 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "🧮 Start Regnemester",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/regnespil.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "🃏 Start Tierkabale",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/regnespil.py",
+      "args": [
+        "tierkabale"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ]
+}

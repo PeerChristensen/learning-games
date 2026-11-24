@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tierkabale</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="tierkabale.css">
+</head>
+<body class="tier">
+  <div class="sky" aria-hidden="true">
+    <span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span>
+  </div>
+
+  <main id="app">
+    <!-- START -->
+    <section id="screen-start" class="screen active">
+      <div class="card hero">
+        <div class="mascot" aria-hidden="true">🦉</div>
+        <h1>Tierkabale</h1>
+        <p class="lead">Find to kort, der giver <b>10</b> tilsammen. Ryd alle <b>36 kort</b> for at vinde!</p>
+        <div class="example" aria-label="Eksempel: 3 plus 7 er 10">
+          <div class="mini-card red">3<small>♥</small></div>
+          <span class="example-op">+</span>
+          <div class="mini-card">7<small>♣</small></div>
+          <span class="example-op">=</span>
+          <div class="example-ten">10</div>
+        </div>
+        <button id="btn-start" class="btn btn-big btn-go">▶ Start</button>
+        <div class="btn-row">
+          <button id="btn-stats-from-start" class="btn btn-soft">📈 Se statistik</button>
+          <a href="../" class="btn btn-soft">🧮 Regnemester</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SPIL -->
+    <section id="screen-game" class="screen">
+      <div class="game-wrap">
+        <div class="progress-wrap">
+          <div class="progress-labels">
+            <span id="progress-text">0 af 36 kort ryddet</span>
+            <span class="pill pill-tier" id="progress-pairs">0 par</span>
+          </div>
+          <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="36" aria-valuenow="0">
+            <div class="progress-fill tier-fill" id="progress-fill"></div>
+            <div class="progress-rocket" id="progress-rocket" aria-hidden="true">🦉</div>
+          </div>
+        </div>
+
+        <div class="table-felt">
+          <div class="felt-top">
+            <div class="pile" id="draw-pile" aria-label="Bunken">
+              <div class="pile-stack" id="draw-stack"></div>
+              <div class="pile-label">Bunken <b id="draw-count">27</b></div>
+            </div>
+
+            <div class="bubble" id="bubble" aria-live="polite">Find to kort, der giver 10</div>
+
+            <div class="pile" id="cleared-pile" aria-label="Ryddede kort">
+              <div class="pile-stack cleared-stack" id="cleared-stack"></div>
+              <div class="pile-label">Ryddet <b id="cleared-count">0</b></div>
+            </div>
+          </div>
+
+          <div class="grid" id="grid" aria-label="Kortene på bordet"></div>
+
+          <div class="deadlock" id="deadlock" hidden>
+            <p>Ingen par tilbage! 🤔</p>
+            <button id="btn-shuffle" class="btn btn-go">🔀 Bland kortene</button>
+          </div>
+        </div>
+
+        <div class="game-tools">
+          <button id="btn-tip" class="btn btn-soft btn-small">💡 Tip</button>
+          <button id="btn-sound" class="btn btn-soft btn-small" aria-pressed="true">🔊 Lyd til</button>
+          <button id="btn-quit" class="btn btn-soft btn-small">✕ Stop spillet</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLUT -->
+    <section id="screen-end" class="screen">
+      <div class="card end">
+        <div class="stars" id="end-stars" aria-hidden="true">⭐⭐⭐</div>
+        <h2 id="end-title">Du ryddede bordet!</h2>
+        <p class="score">Alle <span>36</span> kort er væk</p>
+        <div class="end-grid end-grid-4">
+          <div class="end-box box-errors">
+            <div class="end-box-title">❌ Fejl</div>
+            <div class="end-box-num" id="end-errors">0</div>
+          </div>
+          <div class="end-box box-time">
+            <div class="end-box-title">⏱ Tid</div>
+            <div class="end-box-num" id="end-time">0:00</div>
+          </div>
+          <div class="end-box box-tips">
+            <div class="end-box-title">💡 Tips</div>
+            <div class="end-box-num" id="end-tips">0</div>
+          </div>
+          <div class="end-box box-shuffles">
+            <div class="end-box-title">🔀 Blandinger</div>
+            <div class="end-box-num" id="end-shuffles">0</div>
+          </div>
+        </div>
+        <div id="end-mistakes" class="mistakes"></div>
+        <p class="save-status" id="save-status">Gemmer…</p>
+        <div class="btn-row">
+          <button id="btn-again" class="btn btn-go">🔁 Spil igen</button>
+          <button id="btn-stats-from-end" class="btn btn-soft">📈 Se statistik</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATISTIK -->
+    <section id="screen-stats" class="screen">
+      <div class="stats-head">
+        <h2>📈 Sådan går det</h2>
+        <div class="stats-controls">
+          <div class="seg" role="group" aria-label="Vis spil">
+            <button data-range="10" class="seg-btn">Seneste 10</button>
+            <button data-range="30" class="seg-btn active">Seneste 30</button>
+            <button data-range="all" class="seg-btn">Alle</button>
+          </div>
+          <button id="btn-home" class="btn btn-soft btn-small">🏠 Til start</button>
+        </div>
+      </div>
+
+      <div id="stats-empty" class="card empty" hidden>
+        <div class="mascot small">🦉</div>
+        <p>Der er ingen spil endnu. Spil en omgang Tierkabale, så dukker statistikken op her!</p>
+      </div>
+
+      <div id="stats-body">
+        <div class="tiles" id="tiles"></div>
+
+        <div class="chart-grid">
+          <div class="card chart-card">
+            <h3>Fejl pr. spil</h3>
+            <p class="sub">Antal gange to kort ikke gav 10</p>
+            <div class="chart" id="chart-errors"></div>
+          </div>
+          <div class="card chart-card">
+            <h3>Tid pr. spil</h3>
+            <p class="sub">Minutter og sekunder for at rydde alle 36 kort</p>
+            <div class="chart" id="chart-time"></div>
+          </div>
+          <div class="card chart-card">
+            <h3>Tips og blandinger</h3>
+            <p class="sub">Hvor tit der blev brugt et tip eller blandet kort</p>
+            <div class="chart" id="chart-help"></div>
+          </div>
+          <div class="card chart-card">
+            <h3>Hvilke tal driller?</h3>
+            <p class="sub">Hvor tit hvert tal var med i en fejl (i de viste spil)</p>
+            <div class="chart" id="chart-numbers"></div>
+          </div>
+        </div>
+
+        <div class="chart-grid">
+          <div class="card">
+            <h3>Typiske fejl</h3>
+            <p class="sub">De kort, der oftest blev sat forkert sammen</p>
+            <ol class="hard-list" id="hard-list"></ol>
+          </div>
+          <div class="card">
+            <h3>Alle spil</h3>
+            <div class="table-wrap">
+              <table class="table" id="session-table">
+                <thead>
+                  <tr>
+                    <th>Dato</th>
+                    <th class="num">Fejl</th>
+                    <th class="num">Tips</th>
+                    <th class="num">Blandet</th>
+                    <th class="num">Tid</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <script src="../charts.js"></script>
+  <script src="tierkabale.js"></script>
+</body>
+</html>

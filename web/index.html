@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Regnemester</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧮</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="sky" aria-hidden="true">
+    <span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span>
+  </div>
+
+  <main id="app">
+    <!-- START -->
+    <section id="screen-start" class="screen active">
+      <div class="card hero">
+        <div class="mascot" aria-hidden="true">🦊</div>
+        <h1>Regnemester</h1>
+        <p class="lead">Klar til at regne? Du får <b>10 plus-opgaver</b> og <b>10 minus-opgaver</b>.</p>
+        <button id="btn-start" class="btn btn-big btn-go">▶ Start</button>
+        <button id="btn-stats-from-start" class="btn btn-soft">📈 Se statistik</button>
+        <a href="tierkabale/" class="btn btn-soft" style="display:inline-block;text-decoration:none">🃏 Tierkabale</a>
+      </div>
+    </section>
+
+    <!-- SEKTIONS-INTRO -->
+    <section id="screen-intro" class="screen">
+      <div class="card intro">
+        <div id="intro-icon" class="intro-icon">+</div>
+        <p class="kicker" id="intro-kicker">Del 1 af 2</p>
+        <h2 id="intro-title">Plus-opgaver</h2>
+        <p class="lead" id="intro-text">Læg tallene sammen. Skriv svaret og tryk <kbd>Enter</kbd>.</p>
+        <button id="btn-ready" class="btn btn-big btn-go">Jeg er klar! 🚀</button>
+        <p class="hint">eller tryk <kbd>Enter</kbd></p>
+      </div>
+    </section>
+
+    <!-- OPGAVE -->
+    <section id="screen-question" class="screen">
+      <div class="progress-wrap">
+        <div class="progress-labels">
+          <span id="progress-text">Opgave 1 af 20</span>
+          <span id="progress-section" class="pill pill-plus">Plus</span>
+        </div>
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0">
+          <div class="progress-fill" id="progress-fill"></div>
+          <div class="progress-mid" aria-hidden="true"></div>
+          <div class="progress-rocket" id="progress-rocket" aria-hidden="true">🚀</div>
+        </div>
+      </div>
+
+      <div class="card question-card" id="question-card">
+        <div class="question" id="question-text" aria-live="polite">4 + 5 =</div>
+        <form id="answer-form" autocomplete="off">
+          <input id="answer" class="answer" type="text" inputmode="numeric" pattern="[0-9]*"
+                 maxlength="2" aria-label="Dit svar" autofocus>
+        </form>
+        <div class="feedback" id="feedback" aria-live="polite">&nbsp;</div>
+      </div>
+      <button id="btn-quit" class="btn btn-link">✕ Stop runden</button>
+    </section>
+
+    <!-- SLUT -->
+    <section id="screen-end" class="screen">
+      <div class="card end">
+        <div class="stars" id="end-stars" aria-hidden="true">⭐⭐⭐</div>
+        <h2 id="end-title">Flot klaret!</h2>
+        <p class="score"><span id="end-score">18</span> ud af <span id="end-total">20</span> rigtige</p>
+        <div class="end-grid">
+          <div class="end-box plus">
+            <div class="end-box-title">➕ Plus</div>
+            <div class="end-box-num" id="end-plus">9 / 10</div>
+            <div class="end-box-time" id="end-plus-time">⏱ 1:12</div>
+          </div>
+          <div class="end-box minus">
+            <div class="end-box-title">➖ Minus</div>
+            <div class="end-box-num" id="end-minus">9 / 10</div>
+            <div class="end-box-time" id="end-minus-time">⏱ 1:20</div>
+          </div>
+        </div>
+        <p class="total-time">Samlet tid: <b id="end-time">2:32</b></p>
+        <div id="end-mistakes" class="mistakes"></div>
+        <p class="save-status" id="save-status">Gemmer…</p>
+        <div class="btn-row">
+          <button id="btn-again" class="btn btn-go">🔁 Spil igen</button>
+          <button id="btn-stats-from-end" class="btn btn-soft">📈 Se statistik</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATISTIK -->
+    <section id="screen-stats" class="screen">
+      <div class="stats-head">
+        <h2>📈 Sådan går det</h2>
+        <div class="stats-controls">
+          <div class="seg" role="group" aria-label="Vis runder">
+            <button data-range="10" class="seg-btn">Seneste 10</button>
+            <button data-range="30" class="seg-btn active">Seneste 30</button>
+            <button data-range="all" class="seg-btn">Alle</button>
+          </div>
+          <button id="btn-home" class="btn btn-soft btn-small">🏠 Til start</button>
+        </div>
+      </div>
+
+      <div id="stats-empty" class="card empty" hidden>
+        <div class="mascot small">🦊</div>
+        <p>Der er ingen runder endnu. Spil en runde, så dukker statistikken op her!</p>
+      </div>
+
+      <div id="stats-body">
+        <div class="tiles" id="tiles"></div>
+
+        <div class="chart-grid">
+          <div class="card chart-card">
+            <h3>Rigtige svar pr. runde</h3>
+            <p class="sub">Plus og minus, ud af 10</p>
+            <div class="chart" id="chart-correct"></div>
+          </div>
+          <div class="card chart-card">
+            <h3>Rigtige i alt pr. runde</h3>
+            <p class="sub">Ud af 20</p>
+            <div class="chart" id="chart-total"></div>
+          </div>
+          <div class="card chart-card">
+            <h3>Tid pr. del</h3>
+            <p class="sub">Minutter og sekunder for plus og minus</p>
+            <div class="chart" id="chart-time"></div>
+          </div>
+          <div class="card chart-card">
+            <h3>Samlet tid pr. runde</h3>
+            <p class="sub">Minutter og sekunder</p>
+            <div class="chart" id="chart-total-time"></div>
+          </div>
+        </div>
+
+        <div class="chart-grid">
+          <div class="card">
+            <h3>Svære opgaver</h3>
+            <p class="sub">Opgaver der oftest er svaret forkert på</p>
+            <ol class="hard-list" id="hard-list"></ol>
+          </div>
+          <div class="card">
+            <h3>Alle runder</h3>
+            <div class="table-wrap">
+              <table class="table" id="session-table">
+                <thead>
+                  <tr>
+                    <th>Dato</th>
+                    <th class="num">Plus</th><th class="num">Tid</th>
+                    <th class="num">Minus</th><th class="num">Tid</th>
+                    <th class="num">I alt</th><th class="num">Tid</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
