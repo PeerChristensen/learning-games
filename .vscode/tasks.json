@@ -24,6 +24,16 @@
       },
       "isBackground": true,
       "problemMatcher": []
+    },
+    {
+      "label": "Start Isbjørnen",
+      "type": "shell",
+      "command": "python3 regnespil.py isbjorn",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "isBackground": true,
+      "problemMatcher": []
     }
   ]
 }

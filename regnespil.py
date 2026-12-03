@@ -1,17 +1,20 @@
 """
-Regnemester og Tierkabale – små regnespil til børn.
+Regnemester, Tierkabale og Isbjørnen – små regnespil til børn.
 
   Regnemester: plus og minus med tal fra 1 til 10   (http://127.0.0.1:8765/)
   Tierkabale:  find to kort, der giver 10 tilsammen  (http://127.0.0.1:8765/tierkabale/)
+  Isbjørnen:   hop hen på isflagen med det rigtige svar (http://127.0.0.1:8765/isbjorn/)
 
 Start:  python3 regnespil.py              (åbner Regnemester)
         python3 regnespil.py tierkabale   (åbner Tierkabale)
+        python3 regnespil.py isbjorn      (åbner Isbjørnen)
         – eller tryk F5 i VS Code
 Stop:   Ctrl+C i terminalen
 
 Kun Python-standardbiblioteket bruges. Resultaterne gemmes i data/:
   resultater.csv / opgaver.csv          (Regnemester)
   tierkabale_spil.csv / tierkabale_traek.csv  (Tierkabale)
+  isbjorn_resultater.csv / isbjorn_opgaver.csv  (Isbjørnen)
 """
 
 import csv
@@ -31,6 +34,8 @@ SESSIONS_CSV = DATA_DIR / "resultater.csv"
 ANSWERS_CSV = DATA_DIR / "opgaver.csv"
 TIER_GAMES_CSV = DATA_DIR / "tierkabale_spil.csv"
 TIER_MOVES_CSV = DATA_DIR / "tierkabale_traek.csv"
+ICE_SESSIONS_CSV = DATA_DIR / "isbjorn_resultater.csv"
+ICE_ANSWERS_CSV = DATA_DIR / "isbjorn_opgaver.csv"
 PREFERRED_PORT = 8765
 
 SESSION_FIELDS = [
@@ -43,6 +48,9 @@ ANSWER_FIELDS = [
     "session_id", "dato", "sektion", "nr", "opgave",
     "korrekt_svar", "svar", "rigtig", "sekunder",
 ]
+# Isbjørnen gemmer det samme som Regnemester plus plask (forkerte hop) og tips.
+ICE_SESSION_FIELDS = SESSION_FIELDS + ["plask", "tips"]
+ICE_ANSWER_FIELDS = ANSWER_FIELDS + ["forsoeg", "tip"]
 
 TIER_GAME_FIELDS = [
     "session_id", "dato", "klokkeslaet",
@@ -80,20 +88,20 @@ def _num(value, cast=float):
         return None
 
 
-def load_sessions():
+def load_sessions(path=SESSIONS_CSV, fields=SESSION_FIELDS):
     sessions = []
-    for row in _read_rows(SESSIONS_CSV):
+    for row in _read_rows(path):
         s = {"session_id": row.get("session_id"), "dato": row.get("dato"),
              "klokkeslaet": row.get("klokkeslaet")}
-        for key in SESSION_FIELDS[3:]:
-            s[key] = _num(row.get(key), int if key.endswith(("rigtige", "antal")) else float)
+        for key in fields[3:]:
+            s[key] = _num(row.get(key), float if key.endswith("sekunder") else int)
         sessions.append(s)
     return sessions
 
 
-def load_answers():
+def load_answers(path=ANSWERS_CSV):
     answers = []
-    for row in _read_rows(ANSWERS_CSV):
+    for row in _read_rows(path):
         answers.append({
             "session_id": row.get("session_id"),
             "dato": row.get("dato"),
@@ -103,11 +111,16 @@ def load_answers():
             "svar": row.get("svar"),
             "rigtig": row.get("rigtig") == "1",
             "sekunder": _num(row.get("sekunder")),
+            "forsoeg": _num(row.get("forsoeg"), int),
+            "tip": row.get("tip") == "1",
         })
     return answers
 
 
-def save_session(payload):
+def save_session(payload, sessions_csv=SESSIONS_CSV, answers_csv=ANSWERS_CSV,
+                 session_fields=SESSION_FIELDS, answer_fields=ANSWER_FIELDS):
+    """Gem en runde. Bruges af Regnemester og (med egne filer/kolonner) af Isbjørnen.
+    Felter, der ikke står i kolonnelisten, bliver ikke skrevet."""
     now = datetime.now()
     session_id = now.strftime("%Y%m%d-%H%M%S")
     dato = now.strftime("%Y-%m-%d")
@@ -133,6 +146,8 @@ def save_session(payload):
     row["total_rigtige"] = row["plus_rigtige"] + row["minus_rigtige"]
     row["total_antal"] = row["plus_antal"] + row["minus_antal"]
     row["total_sekunder"] = round(row["plus_sekunder"] + row["minus_sekunder"], 1)
+    row["plask"] = int(payload.get("plask", 0))
+    row["tips"] = int(payload.get("tips", 0))
 
     answer_rows = []
     for a in payload.get("svar", []):
@@ -146,12 +161,19 @@ def save_session(payload):
             "svar": a.get("svar"),
             "rigtig": 1 if a.get("rigtig") else 0,
             "sekunder": round(float(a.get("sekunder", 0)), 2),
+            "forsoeg": int(a.get("forsoeg", 1)),
+            "tip": 1 if a.get("tip") else 0,
         })
 
     with _write_lock:
-        _append_rows(SESSIONS_CSV, SESSION_FIELDS, [row])
-        _append_rows(ANSWERS_CSV, ANSWER_FIELDS, answer_rows)
+        _append_rows(sessions_csv, session_fields, [row])
+        _append_rows(answers_csv, answer_fields, answer_rows)
     return row
+
+
+def save_ice_session(payload):
+    return save_session(payload, ICE_SESSIONS_CSV, ICE_ANSWERS_CSV,
+                        ICE_SESSION_FIELDS, ICE_ANSWER_FIELDS)
 
 
 # ---------- Tierkabale ----------
@@ -236,6 +258,12 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if self.path.startswith("/api/isbjorn/stats"):
+            self._send_json({
+                "sessions": load_sessions(ICE_SESSIONS_CSV, ICE_SESSION_FIELDS),
+                "answers": load_answers(ICE_ANSWERS_CSV),
+            })
+            return
         if self.path.startswith("/api/tierkabale/stats"):
             self._send_json({"games": load_tier_games(), "moves": load_tier_moves()})
             return
@@ -245,6 +273,17 @@ class Handler(SimpleHTTPRequestHandler):
         super().do_GET()
 
     def do_POST(self):
+        if self.path == "/api/isbjorn/session":
+            try:
+                length = int(self.headers.get("Content-Length", 0))
+                row = save_ice_session(json.loads(self.rfile.read(length) or b"{}"))
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, 400)
+                return
+            print(f"  Gemt isbjørn-runde {row['session_id']}: "
+                  f"{row['total_rigtige']}/{row['total_antal']} i første hop, {row['plask']} plask")
+            self._send_json({"ok": True, "session": row})
+            return
         if self.path == "/api/tierkabale/session":
             try:
                 length = int(self.headers.get("Content-Length", 0))
@@ -287,12 +326,15 @@ def main():
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     url = f"http://127.0.0.1:{port}/"
     tier_url = url + "tierkabale/"
+    ice_url = url + "isbjorn/"
     print(f"\n  🧮 Regnemester kører på {url}")
     print(f"  🃏 Tierkabale kører på {tier_url}")
+    print(f"  🐻‍❄️ Isbjørnen kører på {ice_url}")
     print(f"  Data gemmes i {DATA_DIR}")
     print("  Tryk Ctrl+C for at stoppe.\n")
     if "--no-browser" not in sys.argv:
-        start_url = tier_url if "tierkabale" in sys.argv else url
+        start_url = (tier_url if "tierkabale" in sys.argv
+                     else ice_url if "isbjorn" in sys.argv else url)
         threading.Timer(0.6, lambda: webbrowser.open(start_url)).start()
     try:
         server.serve_forever()

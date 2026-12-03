@@ -21,6 +21,18 @@
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal",
       "justMyCode": true
+    },
+    {
+      "name": "🐻‍❄️ Start Isbjørnen",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/regnespil.py",
+      "args": [
+        "isbjorn"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
     }
   ]
 }

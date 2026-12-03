@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Isbjørnen</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐻‍❄️</text></svg>">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="isbjorn.css">
+</head>
+<body class="ice">
+  <div class="sky" aria-hidden="true">
+    <span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span>
+  </div>
+
+  <!-- igloen bruges både på startskærmen og i spillet -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="igloo-art" viewBox="0 0 120 80">
+      <path d="M10 72 A50 50 0 0 1 110 72 Z" fill="#fff" stroke="#a9cdee" stroke-width="3"/>
+      <path d="M15 56 H105 M24 40 H96 M40 27 H80 M30 72 V56 M90 72 V56 M45 56 V40 M75 56 V40 M60 40 V27"
+            stroke="#a9cdee" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M45 72 V59 A15 15 0 0 1 75 59 V72 Z" fill="#2f5d8a" stroke="#a9cdee" stroke-width="3"/>
+    </symbol>
+  </svg>
+
+  <main id="app">
+    <!-- START -->
+    <section id="screen-start" class="screen active">
+      <div class="card hero">
+        <div class="hero-scene" aria-hidden="true">
+          <span class="mascot">🐻‍❄️</span>
+          <span class="hero-floes"><i></i><i></i><i></i></span>
+          <svg class="hero-igloo"><use href="#igloo-art"/></svg>
+        </div>
+        <h1>Isbjørnen</h1>
+        <p class="lead">Hjælp isbjørnen hjem til sin iglo! Hop hen på isflagen med det <b>rigtige svar</b>.
+          Du får <b>10 plus-opgaver</b> og <b>10 minus-opgaver</b>.</p>
+        <button id="btn-start" class="btn btn-big btn-go">▶ Start</button>
+        <div class="btn-row">
+          <button id="btn-stats-from-start" class="btn btn-soft">📈 Se statistik</button>
+          <a href="../" class="btn btn-soft">🧮 Regnemester</a>
+          <a href="../tierkabale/" class="btn btn-soft">🃏 Tierkabale</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKTIONS-INTRO -->
+    <section id="screen-intro" class="screen">
+      <div class="card intro">
+        <div id="intro-icon" class="intro-icon">+</div>
+        <p class="kicker" id="intro-kicker">Del 1 af 2</p>
+        <h2 id="intro-title">Plus-opgaver</h2>
+        <p class="lead" id="intro-text"></p>
+        <button id="btn-ready" class="btn btn-big btn-go">Jeg er klar! 🐾</button>
+        <p class="hint">eller tryk <kbd>Enter</kbd></p>
+      </div>
+    </section>
+
+    <!-- SPIL -->
+    <section id="screen-game" class="screen">
+      <div class="game-wrap">
+        <div class="progress-wrap">
+          <div class="progress-labels">
+            <span id="progress-text">Opgave 1 af 20</span>
+            <span class="hud-right">
+              <span class="fish" id="fish" title="Fisk fanget (rigtigt i første hop)">🐟 <b id="fish-count">0</b></span>
+              <span id="progress-section" class="pill pill-plus">Plus</span>
+            </span>
+          </div>
+          <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0">
+            <div class="progress-fill" id="progress-fill"></div>
+            <div class="progress-mid" aria-hidden="true"></div>
+            <div class="progress-rocket ice-rocket" id="progress-rocket" aria-hidden="true">🐻‍❄️</div>
+          </div>
+        </div>
+
+        <div class="bubble" id="bubble" aria-live="polite">&nbsp;</div>
+
+        <div class="sea" id="sea" aria-label="Havet med isflager">
+          <div class="goal" id="goal" aria-hidden="true">
+            <div class="shelf"></div>
+            <svg class="igloo"><use href="#igloo-art"/></svg>
+          </div>
+          <div class="bear" id="bear" aria-hidden="true"><span>🐻‍❄️</span></div>
+        </div>
+
+        <div class="game-tools">
+          <button id="btn-tip" class="btn btn-soft btn-small">💡 Tip</button>
+          <button id="btn-sound" class="btn btn-soft btn-small" aria-pressed="true">🔊 Lyd til</button>
+          <button id="btn-quit" class="btn btn-soft btn-small">✕ Stop runden</button>
+        </div>
+        <p class="hint keys-hint">Klik på en isflage – eller tryk <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> (oppefra og ned)</p>
+      </div>
+    </section>
+
+    <!-- SLUT -->
+    <section id="screen-end" class="screen">
+      <div class="card end">
+        <div class="stars" id="end-stars" aria-hidden="true">⭐⭐⭐</div>
+        <h2 id="end-title">Isbjørnen er hjemme!</h2>
+        <p class="score"><span id="end-score">18</span> ud af <span id="end-total">20</span> rigtige i første hop</p>
+        <div class="end-grid">
+          <div class="end-box plus">
+            <div class="end-box-title">➕ Plus</div>
+            <div class="end-box-num" id="end-plus">9 / 10</div>
+          </div>
+          <div class="end-box minus">
+            <div class="end-box-title">➖ Minus</div>
+            <div class="end-box-num" id="end-minus">9 / 10</div>
+          </div>
+        </div>
+        <p class="end-extras" id="end-extras"></p>
+        <div id="end-mistakes" class="mistakes"></div>
+        <p class="save-status" id="save-status">Gemmer…</p>
+        <div class="btn-row">
+          <button id="btn-again" class="btn btn-go">🔁 Spil igen</button>
+          <button id="btn-stats-from-end" class="btn btn-soft">📈 Se statistik</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATISTIK -->
+    <section id="screen-stats" class="screen">
+      <div class="stats-head">
+        <h2>📈 Sådan går det</h2>
+        <div class="stats-controls">
+          <div class="seg" role="group" aria-label="Vis runder">
+            <button data-range="10" class="seg-btn">Seneste 10</button>
+            <button data-range="30" class="seg-btn active">Seneste 30</button>
+            <button data-range="all" class="seg-btn">Alle</button>
+          </div>
+          <button id="btn-home" class="btn btn-soft btn-small">🏠 Til start</button>
+        </div>
+      </div>
+
+      <div id="stats-empty" class="card empty" hidden>
+        <div class="mascot small">🐻‍❄️</div>
+        <p>Der er ingen runder endnu. Spil en runde Isbjørnen, så dukker statistikken op her!</p>
+      </div>
+
+      <div id="stats-body">
+        <div class="tiles" id="tiles"></div>
+
+        <div class="chart-grid">
+          <div class="card chart-card">
+            <h3>Rigtige i første hop pr. runde</h3>
+            <p class="sub">Plus og minus, ud af 10</p>
+            <div class="chart" id="chart-correct"></div>
+          </div>
+          <div class="card chart-card">
+            <h3>Rigtige i alt pr. runde</h3>
+            <p class="sub">Ud af 20</p>
+            <div class="chart" id="chart-total"></div>
+          </div>
+          <div class="card chart-card">
+            <h3>Tid pr. del</h3>
+            <p class="sub">Minutter og sekunder for plus og minus</p>
+            <div class="chart" id="chart-time"></div>
+          </div>
+          <div class="card chart-card">
+            <h3>Plask og tips pr. runde</h3>
+            <p class="sub">Forkerte hop i vandet og brugte tips</p>
+            <div class="chart" id="chart-help"></div>
+          </div>
+        </div>
+
+        <div class="chart-grid">
+          <div class="card">
+            <h3>Svære opgaver</h3>
+            <p class="sub">Opgaver der oftest ikke blev klaret i første hop</p>
+            <ol class="hard-list" id="hard-list"></ol>
+          </div>
+          <div class="card">
+            <h3>Alle runder</h3>
+            <div class="table-wrap">
+              <table class="table" id="session-table">
+                <thead>
+                  <tr>
+                    <th>Dato</th>
+                    <th class="num">Plus</th><th class="num">Tid</th>
+                    <th class="num">Minus</th><th class="num">Tid</th>
+                    <th class="num">I alt</th><th class="num">Tid</th>
+                    <th class="num">Plask</th><th class="num">Tips</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <script src="../charts.js"></script>
+  <script src="isbjorn.js"></script>
+</body>
+</html>

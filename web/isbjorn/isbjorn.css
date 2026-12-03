@@ -1,0 +1,186 @@
+/* Isbjørnen – bygger oven på ../style.css */
+:root {
+  --ice: #2a8fd0;
+  --ice-soft: #e3f3fd;
+  --ice-edge: #a9cdee;
+  --water-top: #5cc0ef;
+  --water-bottom: #2d8fd2;
+}
+
+body.ice h1 { color: var(--ice); text-shadow: 0 4px 0 #cde9fb; }
+a.btn { display: inline-block; text-decoration: none; }
+
+/* ---------- start ---------- */
+.hero-scene {
+  display: flex; align-items: flex-end; justify-content: center; gap: 10px;
+  margin: 0 0 6px; min-height: 104px;
+}
+.hero-scene .mascot { font-size: 80px; }
+.hero-floes { display: flex; gap: 10px; padding-bottom: 6px; }
+.hero-floes i {
+  display: block; width: 46px; height: 22px; background: #fff;
+  border-radius: 46% 54% 50% 50% / 55% 45% 55% 45%;
+  box-shadow: 0 5px 0 var(--ice-edge), 0 0 0 2px #e4f1fb;
+  animation: bob 2.4s ease-in-out infinite;
+}
+.hero-floes i:nth-child(2) { animation-delay: -.8s; }
+.hero-floes i:nth-child(3) { animation-delay: -1.6s; }
+.hero-igloo { width: 96px; height: 64px; }
+
+/* ---------- spil-layout ---------- */
+.game-wrap { max-width: 760px; margin: 0 auto; }
+.ice-rocket { transform: translate(-50%, -55%); }
+.hud-right { display: inline-flex; align-items: center; gap: 8px; }
+.fish {
+  background: rgba(255,255,255,.85); border-radius: 999px; padding: 3px 12px; font-size: 16px;
+  display: inline-block;
+}
+.fish.pop { animation: fish-pop .45s ease-out; }
+@keyframes fish-pop { 40% { transform: scale(1.35) rotate(-8deg); } }
+
+/* ---------- taleboble med opgaven ---------- */
+.bubble {
+  background: #fff; border-radius: 22px; padding: 10px 16px; margin: 16px auto 14px; max-width: 620px;
+  text-align: center; line-height: 1.25; min-height: 112px; /* plads til to linjer, så havet ikke hopper */
+  display: grid; place-items: center; box-shadow: 0 5px 0 rgba(31,42,68,.1);
+}
+.bubble .eq { font-size: clamp(34px, 7vw, 52px); letter-spacing: 2px; white-space: nowrap; }
+.bubble .eq .op-plus { color: var(--plus); }
+.bubble .eq .op-minus { color: var(--minus); }
+.bubble .eq .q {
+  display: inline-block; min-width: 1.1em; border-bottom: 5px solid var(--ice); color: var(--ice);
+}
+.bubble .eq .not { color: var(--ink-3); font-size: .6em; letter-spacing: 0; }
+.bubble .msg { font-size: 19px; color: var(--ink-2); }
+.bubble.good { background: #dcf7e6; animation: pop .3s; }
+.bubble.good .eq { color: var(--go-dark); }
+.bubble.bad { background: #fff1e6; animation: shake .35s; }
+.bubble.bad .eq { color: #c4561f; }
+.bubble.tip { background: #fff6d6; }
+
+/* ---------- havet ---------- */
+.sea {
+  position: relative; container-type: inline-size; overflow: hidden;
+  aspect-ratio: 16 / 10; border-radius: var(--radius);
+  background:
+    radial-gradient(ellipse 30% 6% at 22% 18%, rgba(255,255,255,.22), transparent 70%),
+    radial-gradient(ellipse 26% 5% at 72% 88%, rgba(255,255,255,.18), transparent 70%),
+    radial-gradient(ellipse 22% 4% at 40% 64%, rgba(255,255,255,.14), transparent 70%),
+    repeating-linear-gradient(170deg, rgba(255,255,255,.07) 0 2px, transparent 2px 34px),
+    linear-gradient(180deg, var(--water-top), var(--water-bottom));
+  box-shadow: inset 0 0 0 6px rgba(255,255,255,.35), var(--shadow);
+  user-select: none; -webkit-user-select: none;
+}
+
+/* mål: isflade med iglo – vokser, jo tættere isbjørnen kommer */
+.goal {
+  position: absolute; left: 86%; top: 52%; width: 0; height: 0; z-index: 1;
+  transform: scale(var(--s, .6)); transform-origin: 0 0;
+  transition: transform .6s ease;
+}
+.shelf {
+  position: absolute; left: -14cqw; top: -6cqw; width: 28cqw; height: 13cqw;
+  background: linear-gradient(180deg, #fff, #e8f4fd);
+  border-radius: 44% 56% 48% 52% / 58% 50% 50% 42%;
+  box-shadow: 0 1.4cqw 0 var(--ice-edge);
+}
+.igloo { position: absolute; left: -10cqw; top: -12cqw; width: 20cqw; height: 13.3cqw; overflow: visible; }
+
+/* isflager */
+.floe {
+  position: absolute; z-index: 2; transform: translate(-50%, -50%);
+  width: 17cqw; height: 8.5cqw; padding: 0; border: 0; margin: 0;
+  font-family: inherit; font-size: 6.5cqw; line-height: 1; color: var(--ink);
+  background: linear-gradient(180deg, #ffffff, #eaf5fd);
+  border-radius: 46% 54% 50% 50% / 55% 45% 55% 45%;
+  box-shadow: 0 1.1cqw 0 var(--ice-edge), 0 1.8cqw 1.6cqw rgba(10,60,110,.25);
+  display: grid; place-items: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.floe.home { color: var(--ink-3); font-size: 5cqw; }
+.floe.opt { cursor: pointer; animation: floe-bob 2.6s ease-in-out infinite; }
+.floe.opt:nth-of-type(odd) { animation-delay: -1.3s; }
+.floe.opt:hover:not(:disabled) { box-shadow: 0 1.1cqw 0 var(--ice-edge), 0 0 0 .8cqw rgba(255,255,255,.55), 0 1.8cqw 1.6cqw rgba(10,60,110,.25); }
+.floe.opt:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
+.floe.opt:disabled { cursor: default; }
+.floe .key {
+  position: absolute; left: 8%; top: 50%; transform: translateY(-50%);
+  font-size: 2.4cqw; color: var(--ink-3); opacity: .7;
+}
+.floe.landed { animation: none; }
+.floe.good { box-shadow: 0 1.1cqw 0 var(--ice-edge), 0 0 0 1cqw #7be3a4, 0 0 3cqw 1cqw rgba(123,227,164,.9); }
+.floe.bad { animation: floe-tilt .5s ease-in-out; }
+.floe.wrong { opacity: .35; filter: grayscale(.6); animation: none; }
+.floe.tip { animation: floe-tip 1s ease-in-out 3; }
+@keyframes floe-bob {
+  0%, 100% { transform: translate(-50%, -50%); }
+  50% { transform: translate(-50%, -58%); }
+}
+@keyframes floe-tilt {
+  30% { transform: translate(-50%, -40%) rotate(-12deg); }
+  70% { transform: translate(-50%, -45%) rotate(8deg); }
+}
+@keyframes floe-tip {
+  0%, 100% { transform: translate(-50%, -50%); }
+  50% { transform: translate(-50%, -58%) scale(1.08); box-shadow: 0 1.1cqw 0 var(--ice-edge), 0 0 0 1cqw var(--sun), 0 0 3cqw 1cqw rgba(255,201,60,.9); }
+}
+
+/* isbjørnen står med fødderne på punktet (left/top) */
+.bear { position: absolute; z-index: 3; width: 0; height: 0; pointer-events: none; }
+.bear span {
+  position: absolute; left: 0; bottom: 0; display: block;
+  font-size: 10cqw; line-height: 1; transform: translate(-50%, 18%);
+  transition: opacity .25s, transform .25s;
+}
+.bear.wet span { opacity: 0; transform: translate(-50%, 60%) scale(.8); }
+.bear.inside span { opacity: 0; transform: translate(-50%, 0) scale(.3); transition: opacity .5s, transform .5s; }
+.bear.shake span { animation: shake-off .5s ease-out; }
+.bear.happy span { animation: happy .5s ease-out; }
+@keyframes shake-off {
+  0% { transform: translate(-50%, 50%); opacity: 0; }
+  40% { transform: translate(-50%, 18%) rotate(-10deg); opacity: 1; }
+  60% { transform: translate(-50%, 18%) rotate(10deg); }
+  80% { transform: translate(-50%, 18%) rotate(-5deg); }
+}
+@keyframes happy { 40% { transform: translate(-50%, 0) scale(1.12); } }
+
+/* plask */
+.splash { position: absolute; z-index: 4; width: 0; height: 0; pointer-events: none; }
+.splash::before {
+  content: ""; position: absolute; left: -6cqw; top: -2cqw; width: 12cqw; height: 4cqw;
+  border: .6cqw solid rgba(255,255,255,.9); border-radius: 50%;
+  animation: ripple .8s ease-out forwards;
+}
+.splash span {
+  position: absolute; left: 0; top: 0; font-size: 7cqw; line-height: 1;
+  transform: translate(-50%, -80%); animation: splash-pop .8s ease-out forwards;
+}
+@keyframes ripple { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
+@keyframes splash-pop {
+  0% { transform: translate(-50%, -20%) scale(.4); opacity: 0; }
+  30% { transform: translate(-50%, -100%) scale(1.1); opacity: 1; }
+  100% { transform: translate(-50%, -120%) scale(1); opacity: 0; }
+}
+
+.game-tools { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 18px; }
+.game-tools .btn { margin: 4px; }
+.game-tools .btn:disabled { opacity: .45; cursor: default; }
+.keys-hint { text-align: center; font-size: 14px; margin-top: 6px; }
+
+/* ---------- slut ---------- */
+.end-extras { font-size: 20px; margin: 18px 0 6px; color: var(--ink-2); }
+.end-extras b { color: var(--ink); }
+.mistakes { margin-top: 12px; }
+
+@media (max-width: 560px) {
+  .sea { aspect-ratio: 4 / 3.4; }
+  .floe { width: 22cqw; height: 11cqw; font-size: 8.5cqw; }
+  .floe.home { font-size: 6cqw; }
+  .floe .key { display: none; }
+  .bear span { font-size: 13cqw; }
+  .bubble { min-height: 96px; }
+  .bubble .msg { font-size: 16px; }
+  .keys-hint { display: none; }
+  .hero-floes i { width: 34px; height: 17px; }
+  .hero-igloo { width: 72px; height: 48px; }
+}
